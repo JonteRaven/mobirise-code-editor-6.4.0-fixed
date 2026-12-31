@@ -36,7 +36,10 @@ defineM("witsec-code-editor", function(jQuery, mbrApp, tr) {
 					return false;
 
 				var a = this;
-				var monacoHtml = mbrApp.getAddonDir("witsec-code-editor") + "/monaco/editor.html";
+				// Mobirise 6 loads the app from asar://, so load Monaco from a same-origin blob URL
+				var monacoPath = window.Bridge.url2sys(mbrApp.getAddonDir("witsec-code-editor")) + "/monaco/";
+				var monacoDir = window.Bridge.sys2url(monacoPath);
+				var monacoHtml = URL.createObjectURL(new Blob([require("fs").readFileSync(monacoPath + "editor.html", "utf8").replace("<head>", '<head><base href="' + monacoDir + '">')], {type: "text/html"}));
 
 				// Check app settings for Code Editor settings - if they don't exist, set to a default value
 				mbrApp.appSettings["witsec-code-editor-wrap"]  = mbrApp.appSettings["witsec-code-editor-wrap"]  || "off";
